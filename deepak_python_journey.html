@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deepak's Python Backend Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root[data-theme="dark"] {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #18181f;
+    --bg4: #1e1e28;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8e8f0;
+    --muted: #7a7a8a;
+    --accent: #7c6fff;
+    --accent2: #5fd4a0;
+    --accent3: #ff8c5a;
+    --accent4: #f5c842;
+    --m1: #7c6fff;
+    --m2: #5fd4a0;
+    --m3: #ff8c5a;
+    --done-bg: rgba(95,212,160,0.08);
+    --done-border: rgba(95,212,160,0.3);
+    --note-bg: rgba(124,111,255,0.06);
+    --note-border: rgba(124,111,255,0.2);
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --modal-bg: #14141c;
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f4f8;
+    --bg2: #ffffff;
+    --bg3: #f0f0f5;
+    --bg4: #e8e8f0;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --text: #1a1a2e;
+    --muted: #7a7a9a;
+    --accent: #6254e8;
+    --accent2: #2db87a;
+    --accent3: #e86f35;
+    --accent4: #d4a800;
+    --m1: #6254e8;
+    --m2: #2db87a;
+    --m3: #e86f35;
+    --done-bg: rgba(45,184,122,0.08);
+    --done-border: rgba(45,184,122,0.3);
+    --note-bg: rgba(98,84,232,0.06);
+    --note-border: rgba(98,84,232,0.2);
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --modal-bg: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg2);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 56px;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .nav-brand {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px;
+    color: var(--text); display: flex; align-items: center; gap: 10px;
+  }
+  .nav-brand .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+  .nav-links { display: flex; gap: 4px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 13px;
+    padding: 6px 12px; border-radius: 6px; transition: all 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); background: var(--bg3); }
+
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+
+  .progress-badge {
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    color: var(--accent2); background: rgba(95,212,160,0.1);
+    border: 1px solid rgba(95,212,160,0.2); padding: 4px 12px; border-radius: 20px;
+  }
+
+  /* ── THEME TOGGLE ── */
+  .theme-btn {
+    width: 38px; height: 22px; border-radius: 11px;
+    background: var(--bg4); border: 1px solid var(--border2);
+    cursor: pointer; position: relative; transition: background 0.3s;
+    flex-shrink: 0;
+  }
+  .theme-btn::after {
+    content: '';
+    position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent); transition: transform 0.3s, background 0.3s;
+  }
+  [data-theme="light"] .theme-btn::after { transform: translateX(16px); }
+  .theme-icon { font-size: 14px; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 80px 40px 60px; max-width: 1100px; margin: 0 auto; position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse at center, rgba(124,111,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-family: 'DM Mono', monospace;
+    color: var(--accent); background: rgba(124,111,255,0.1);
+    border: 1px solid rgba(124,111,255,0.2); padding: 4px 12px;
+    border-radius: 20px; margin-bottom: 20px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 5vw, 60px); font-weight: 800;
+    line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 16px;
+  }
+  h1 .hi { color: var(--muted); font-weight: 400; font-size: 0.6em; display: block; margin-bottom: 6px; }
+  h1 .grad {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-sub { color: var(--muted); font-size: 16px; max-width: 520px; margin-bottom: 32px; }
+
+  .stats-row { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 48px; }
+  .stat-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 24px; min-width: 120px;
+    transition: background 0.3s;
+  }
+  .stat-card .val { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; }
+  .stat-card .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  #stat-done { color: var(--accent2); }
+  #stat-total { color: var(--accent); }
+  #stat-pct { color: var(--accent3); }
+
+  /* ── SECTION HEADERS ── */
+  .section { max-width: 1100px; margin: 0 auto; padding: 0 40px 80px; }
+  .section-label { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+  .section-label .line { flex: 1; height: 1px; background: var(--border); }
+  .section-label span {
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);
+    letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  }
+  .section-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .section-sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+
+  /* ── ROADMAP ── */
+  .roadmap-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px;
+    background: var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 24px;
+  }
+  @media(max-width:768px) { .roadmap-grid { grid-template-columns: 1fr; } }
+  .phase-card {
+    background: var(--bg2); padding: 28px; position: relative; transition: background 0.2s;
+  }
+  .phase-card:hover { background: var(--bg3); }
+  .phase-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .phase-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .phase-meta { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .phase-accent { position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .p1 .phase-accent { background: var(--m1); }
+  .p2 .phase-accent { background: var(--m2); }
+  .p3 .phase-accent { background: var(--m3); }
+  .phase-topics { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .phase-topics li { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .phase-topics li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0; }
+  .p1 .phase-topics li::before { background: var(--m1); }
+  .p2 .phase-topics li::before { background: var(--m2); }
+  .p3 .phase-topics li::before { background: var(--m3); }
+
+  /* ── MONTH BLOCKS ── */
+  .month-block {
+    margin-bottom: 24px; border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; transition: border-color 0.3s;
+  }
+  .month-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px; cursor: pointer; user-select: none;
+    background: var(--bg2); border-bottom: 1px solid transparent; transition: background 0.2s;
+  }
+  .month-header:hover { background: var(--bg3); }
+  .month-block.open .month-header { border-bottom-color: var(--border); }
+  .month-hinfo { display: flex; align-items: center; gap: 14px; }
+  .month-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .m1-dot { background: var(--m1); } .m2-dot { background: var(--m2); } .m3-dot { background: var(--m3); }
+  .month-name { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
+  .month-weeks { font-size: 12px; color: var(--muted); }
+  .month-progress-wrap { display: flex; align-items: center; gap: 12px; }
+  .month-prog-bar { width: 120px; height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+  .month-prog-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+  .m1-fill { background: var(--m1); } .m2-fill { background: var(--m2); } .m3-fill { background: var(--m3); }
+  .month-pct { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); min-width: 32px; text-align: right; }
+  .chevron-icon { color: var(--muted); font-size: 18px; transition: transform 0.2s; }
+  .month-block.open .chevron-icon { transform: rotate(180deg); }
+  .month-body { display: none; }
+  .month-block.open .month-body { display: block; }
+
+  /* ── WEEK ROWS ── */
+  .week-section { border-bottom: 1px solid var(--border); }
+  .week-section:last-child { border-bottom: none; }
+  .week-header { display: grid; grid-template-columns: 110px 1fr; }
+  .week-label {
+    padding: 16px 20px; border-right: 1px solid var(--border);
+    background: var(--bg3); display: flex; flex-direction: column; justify-content: center;
+  }
+  .week-num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+  .week-name { font-size: 13px; font-weight: 500; }
+  .week-tasks { padding: 14px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .week-tasks.multi-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media(max-width:600px) { .week-tasks.multi-col { grid-template-columns: 1fr; } }
+
+  /* ── TASK ITEM ── */
+  .task {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg3);
+    transition: all 0.2s; user-select: none; position: relative; overflow: hidden;
+  }
+  .task:hover { border-color: var(--border2); background: var(--bg4); }
+  .task.done { background: var(--done-bg); border-color: var(--done-border); }
+  .task.done .task-name { text-decoration: line-through; color: var(--muted); }
+  .task.done .task-tag { opacity: 0.5; }
+
+  .task-check {
+    width: 18px; height: 18px; border-radius: 5px;
+    border: 1.5px solid var(--border2); flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; background: transparent; cursor: pointer;
+  }
+  .task.done .task-check { background: var(--accent2); border-color: var(--accent2); }
+  .task.done .task-check::after {
+    content: ''; width: 9px; height: 6px;
+    border-left: 2px solid #0a0a0f; border-bottom: 2px solid #0a0a0f;
+    transform: rotate(-45deg) translateY(-1px); display: block;
+  }
+  [data-theme="light"] .task.done .task-check::after { border-color: #fff; }
+
+  .task-body { flex: 1; min-width: 0; cursor: pointer; }
+  .task-name { font-size: 13px; font-weight: 500; line-height: 1.4; }
+  .task-detail { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+  .task-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; margin-top: 1px; }
+  .task-tag {
+    font-family: 'DM Mono', monospace; font-size: 10px; padding: 2px 7px;
+    border-radius: 4px; flex-shrink: 0;
+  }
+  .tag-core { background: rgba(124,111,255,0.15); color: var(--m1); }
+  .tag-db { background: rgba(95,212,160,0.12); color: var(--m2); }
+  .tag-api { background: rgba(255,140,90,0.12); color: var(--m3); }
+  .tag-devops { background: rgba(245,200,66,0.12); color: var(--accent4); }
+  .tag-project { background: rgba(255,255,255,0.06); color: var(--muted); }
+  [data-theme="light"] .tag-project { background: rgba(0,0,0,0.06); }
+  .tag-test { background: rgba(95,212,160,0.08); color: var(--m2); }
+  .tag-ai { background: rgba(124,111,255,0.2); color: #b0a0ff; }
+
+  .task-btn {
+    width: 24px; height: 24px; border-radius: 5px; border: 1px solid var(--border);
+    background: var(--bg4); color: var(--muted); font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+    text-decoration: none;
+  }
+  .task-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(124,111,255,0.1); }
+  .task-btn.has-note { background: rgba(124,111,255,0.15); border-color: rgba(124,111,255,0.3); color: var(--accent); }
+
+  /* ── MILESTONE BAR ── */
+  .milestone-bar {
+    display: flex; align-items: center; gap: 10px; padding: 12px 20px;
+    background: rgba(95,212,160,0.05); border-top: 1px solid rgba(95,212,160,0.15);
+    font-size: 13px; color: var(--accent2);
+  }
+  .milestone-bar svg { flex-shrink: 0; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+    z-index: 500; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--modal-bg); border: 1px solid var(--border2);
+    border-radius: 18px; width: 100%; max-width: 560px;
+    box-shadow: var(--shadow); animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+  .modal-header {
+    padding: 20px 24px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; flex: 1; }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg3);
+    color: var(--muted); font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .modal-close:hover { color: var(--text); border-color: var(--border2); }
+  .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── VIDEO LINKS ── */
+  .video-section-title {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .video-links { display: flex; flex-direction: column; gap: 8px; }
+  .video-link {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; text-decoration: none; color: var(--text);
+    transition: all 0.2s; font-size: 13px;
+  }
+  .video-link:hover { border-color: var(--border2); background: var(--bg4); color: var(--accent); }
+  .video-link .vicon {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: rgba(255,0,0,0.12); color: #ff4444;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .video-link .vtitle { font-size: 12px; font-weight: 500; flex: 1; line-height: 1.3; }
+  .video-link .vch { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; white-space: nowrap; }
+  .video-link .vext { font-size: 11px; color: var(--muted); }
+
+  /* ── NOTES ── */
+  .notes-area {
+    background: var(--note-bg); border: 1px solid var(--note-border);
+    border-radius: 10px; padding: 12px;
+  }
+  .notes-area textarea {
+    width: 100%; background: transparent; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px;
+    line-height: 1.6; resize: vertical; min-height: 90px;
+  }
+  .notes-area textarea::placeholder { color: var(--muted); }
+  .notes-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .notes-footer span { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .notes-save-btn {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--accent); background: rgba(124,111,255,0.12);
+    border: 1px solid rgba(124,111,255,0.25); padding: 4px 12px;
+    border-radius: 6px; cursor: pointer; transition: all 0.2s;
+  }
+  .notes-save-btn:hover { background: rgba(124,111,255,0.2); }
+  .notes-saved { color: var(--accent2); }
+
+  /* ── PROJECTS ── */
+  .projects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  @media(max-width:700px) { .projects-grid { grid-template-columns: 1fr; } }
+  .project-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px; position: relative; overflow: hidden;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .project-card:hover { border-color: var(--border2); background: var(--bg3); }
+  .project-card.featured { border-color: rgba(124,111,255,0.3); }
+  .project-card .recommended {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 10px; font-family: 'DM Mono', monospace;
+    color: var(--accent); background: rgba(124,111,255,0.15);
+    border: 1px solid rgba(124,111,255,0.25); padding: 2px 8px; border-radius: 10px;
+  }
+  .project-card h4 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .project-card p { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+  .stack-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .stack-chip {
+    font-family: 'DM Mono', monospace; font-size: 10px; padding: 3px 8px;
+    border-radius: 4px; background: var(--bg4); border: 1px solid var(--border); color: var(--muted);
+  }
+
+  /* ── GLOBAL PROGRESS BAR ── */
+  .global-progress { position: fixed; bottom: 0; left: 0; right: 0; height: 3px; background: var(--bg3); z-index: 200; }
+  .global-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--m1), var(--m2), var(--m3));
+    transition: width 0.4s ease;
+  }
+
+  /* ── TIPS ── */
+  .tips-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media(max-width:700px) { .tips-grid { grid-template-columns: 1fr; } }
+  .tip-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; font-size: 13px;
+  }
+  .tip-card .tip-icon { font-size: 20px; margin-bottom: 10px; }
+  .tip-card .tip-title { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+  .tip-card p { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  /* ── RESET ── */
+  .reset-btn {
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);
+    background: transparent; border: 1px solid var(--border); padding: 6px 14px;
+    border-radius: 6px; cursor: pointer; transition: all 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--border2); color: var(--text); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border); padding: 24px 40px;
+    max-width: 1100px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="dot"></div>
+    Deepak's Python Journey
+  </div>
+  <div class="nav-links">
+    <a href="#roadmap">Roadmap</a>
+    <a href="#planner">Planner</a>
+    <a href="#projects">Projects</a>
+    <a href="#tips">Tips</a>
+  </div>
+  <div class="nav-right">
+    <div class="progress-badge" id="nav-progress">0 / 0 done</div>
+    <button class="theme-btn" onclick="toggleTheme()" title="Toggle light/dark mode" aria-label="Toggle theme"></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">🇮🇳 ECE → Python Backend · 2026</div>
+  <h1>
+    <span class="hi">Hey Deepak 👋</span>
+    Your <span class="grad">Python Backend</span><br>Roadmap & Planner
+  </h1>
+  <p class="hero-sub">3 months. 12 weeks. Every topic you need to go from zero Python to production-ready backend developer — tick off as you go.</p>
+  <div class="stats-row">
+    <div class="stat-card"><div class="val" id="stat-done">0</div><div class="lbl">Topics done</div></div>
+    <div class="stat-card"><div class="val" id="stat-total">0</div><div class="lbl">Total topics</div></div>
+    <div class="stat-card"><div class="val" id="stat-pct">0%</div><div class="lbl">Completion</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--accent4)" id="stat-streak">0</div><div class="lbl">Weeks active</div></div>
+  </div>
+</div>
+
+<!-- ROADMAP -->
+<section class="section" id="roadmap">
+  <div class="section-label"><div class="line"></div><span>01 — Full Roadmap</span><div class="line"></div></div>
+  <div class="section-title">Python Backend Developer Path</div>
+  <div class="section-sub">The complete picture — what you're building towards over 3 months and beyond.</div>
+  <div class="roadmap-grid">
+    <div class="phase-card p1"><div class="phase-accent"></div><div class="phase-num">Phase 01 · Month 1</div><div class="phase-title">Foundation</div><div class="phase-meta">Python core + FastAPI + first API</div><ul class="phase-topics"><li>Python fundamentals & OOP</li><li>Type hints & async basics</li><li>FastAPI routing & Pydantic</li><li>REST API design patterns</li><li>pytest unit testing</li><li>Build: TODO REST API</li></ul></div>
+    <div class="phase-card p2"><div class="phase-accent"></div><div class="phase-num">Phase 02 · Month 2</div><div class="phase-title">Core Backend</div><div class="phase-meta">Databases + Auth + Async</div><ul class="phase-topics"><li>PostgreSQL & SQLAlchemy ORM</li><li>Alembic migrations</li><li>JWT auth & OAuth2</li><li>Redis caching</li><li>Celery background tasks</li><li>Build: Authenticated CRUD API</li></ul></div>
+    <div class="phase-card p3"><div class="phase-accent"></div><div class="phase-num">Phase 03 · Month 3</div><div class="phase-title">Production Ready</div><div class="phase-meta">DevOps + Deploy + Polish</div><ul class="phase-topics"><li>Docker & docker-compose</li><li>GitHub Actions CI/CD</li><li>Nginx + Gunicorn deploy</li><li>Logging, Sentry, metrics</li><li>Performance tuning</li><li>Build: Capstone project</li></ul></div>
+  </div>
+  <div style="margin-top:12px;padding:20px 24px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;">
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:12px;color:var(--muted)">After 3 months → Level up with</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <span style="font-size:12px;padding:5px 12px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--muted)">GraphQL (Strawberry)</span>
+      <span style="font-size:12px;padding:5px 12px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--muted)">Kubernetes basics</span>
+      <span style="font-size:12px;padding:5px 12px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--muted)">RabbitMQ / Kafka</span>
+      <span style="font-size:12px;padding:5px 12px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--muted)">Microservices + gRPC</span>
+      <span style="font-size:12px;padding:5px 12px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--muted)">System design</span>
+      <span style="font-size:12px;padding:5px 12px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--muted)">LLM integration (Anthropic)</span>
+      <span style="font-size:12px;padding:5px 12px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--muted)">WebSockets real-time</span>
+      <span style="font-size:12px;padding:5px 12px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);color:var(--muted)">Django (for full-stack roles)</span>
+    </div>
+  </div>
+</section>
+
+<!-- PLANNER -->
+<section class="section" id="planner">
+  <div class="section-label"><div class="line"></div><span>02 — 3-Month Planner</span><div class="line"></div></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:32px;">
+    <div>
+      <div class="section-title" style="margin-bottom:4px">Week-by-week plan</div>
+      <div class="section-sub" style="margin-bottom:0">Click ✓ to mark done · 📺 for video lessons · 📝 for notes. Everything saves in your browser.</div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">↺ Reset progress</button>
+  </div>
+
+  <!-- MONTH 1 -->
+  <div class="month-block open" id="month1">
+    <div class="month-header" onclick="toggleMonth('month1')">
+      <div class="month-hinfo"><div class="month-dot m1-dot"></div><div><div class="month-name">Month 1 — Python & Web Foundations</div><div class="month-weeks">Weeks 1–4 · ~80 hrs</div></div></div>
+      <div style="display:flex;align-items:center;gap:16px"><div class="month-progress-wrap"><div class="month-prog-bar"><div class="month-prog-fill m1-fill" id="m1-fill" style="width:0%"></div></div><div class="month-pct" id="m1-pct">0%</div></div><div class="chevron-icon">▾</div></div>
+    </div>
+    <div class="month-body">
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 01</div><div class="week-name">Python Core</div></div>
+          <div class="week-tasks multi-col">
+            <div class="task" data-id="t1"><div class="task-check" onclick="toggleTask(event,'t1')"></div><div class="task-body" onclick="toggleTask(event,'t1')"><div class="task-name">Data types, variables & control flow</div><div class="task-detail">int, str, list, dict, set, tuple — master all of them</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t1')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=eWRfhZUzrAc" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-core">core</div></div></div>
+            <div class="task" data-id="t2"><div class="task-check" onclick="toggleTask(event,'t2')"></div><div class="task-body" onclick="toggleTask(event,'t2')"><div class="task-name">Functions, args, kwargs & lambdas</div><div class="task-detail">*args, **kwargs, closures, first-class functions</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t2')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=9Os0o3wzS_I" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-core">core</div></div></div>
+            <div class="task" data-id="t3"><div class="task-check" onclick="toggleTask(event,'t3')"></div><div class="task-body" onclick="toggleTask(event,'t3')"><div class="task-name">OOP: classes, inheritance, dunder methods</div><div class="task-detail">__init__, __str__, @property, @classmethod</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t3')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=JeznW_7DlB0" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-core">core</div></div></div>
+            <div class="task" data-id="t4"><div class="task-check" onclick="toggleTask(event,'t4')"></div><div class="task-body" onclick="toggleTask(event,'t4')"><div class="task-name">Exception handling & file I/O</div><div class="task-detail">try/except/finally, context managers, pathlib</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t4')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=NIWwJbo-9_8" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-core">core</div></div></div>
+            <div class="task" data-id="t5"><div class="task-check" onclick="toggleTask(event,'t5')"></div><div class="task-body" onclick="toggleTask(event,'t5')"><div class="task-name">venv, pip & project structure</div><div class="task-detail">Virtual environments, requirements.txt, packages</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t5')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=KxvKCSwlUv8" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-core">core</div></div></div>
+            <div class="task" data-id="t6"><div class="task-check" onclick="toggleTask(event,'t6')"></div><div class="task-body" onclick="toggleTask(event,'t6')"><div class="task-name">Practice: solve 10 HackerRank Python problems</div><div class="task-detail">Reinforce fundamentals with real challenges</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t6')" title="Notes">📝</div><a class="task-btn" href="https://www.hackerrank.com/domains/python" target="_blank" title="Practice link">▶</a><div class="task-tag tag-project">practice</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 02</div><div class="week-name">Advanced Python</div></div>
+          <div class="week-tasks multi-col">
+            <div class="task" data-id="t7"><div class="task-check" onclick="toggleTask(event,'t7')"></div><div class="task-body" onclick="toggleTask(event,'t7')"><div class="task-name">Decorators & context managers</div><div class="task-detail">Write custom decorators, functools.wraps</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t7')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=FsAPt_9Bf3U" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-core">core</div></div></div>
+            <div class="task" data-id="t8"><div class="task-check" onclick="toggleTask(event,'t8')"></div><div class="task-body" onclick="toggleTask(event,'t8')"><div class="task-name">Generators & comprehensions</div><div class="task-detail">yield, generator expressions, list/dict/set comp</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t8')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=bD05uGo_sVI" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-core">core</div></div></div>
+            <div class="task" data-id="t9"><div class="task-check" onclick="toggleTask(event,'t9')"></div><div class="task-body" onclick="toggleTask(event,'t9')"><div class="task-name">Type hints & mypy</div><div class="task-detail">typing module, Optional, Union, Literal, mypy check</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t9')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=2xkNJL4gJ9E" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-core">core</div></div></div>
+            <div class="task" data-id="t10"><div class="task-check" onclick="toggleTask(event,'t10')"></div><div class="task-body" onclick="toggleTask(event,'t10')"><div class="task-name">asyncio & async/await basics</div><div class="task-detail">Event loop, coroutines, asyncio.gather</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t10')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=t5Bo1Je9EmE" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-core">core</div></div></div>
+            <div class="task" data-id="t11"><div class="task-check" onclick="toggleTask(event,'t11')"></div><div class="task-body" onclick="toggleTask(event,'t11')"><div class="task-name">Modules & Python packaging</div><div class="task-detail">__init__.py, relative imports, pyproject.toml</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t11')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=GxCXiSkm6no" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-core">core</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 03</div><div class="week-name">FastAPI Intro</div></div>
+          <div class="week-tasks multi-col">
+            <div class="task" data-id="t12"><div class="task-check" onclick="toggleTask(event,'t12')"></div><div class="task-body" onclick="toggleTask(event,'t12')"><div class="task-name">Routing, path & query params</div><div class="task-detail">@app.get/post/put/delete, path params, query strings</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t12')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">api</div></div></div>
+            <div class="task" data-id="t13"><div class="task-check" onclick="toggleTask(event,'t13')"></div><div class="task-body" onclick="toggleTask(event,'t13')"><div class="task-name">Pydantic models & validation</div><div class="task-detail">Request body, response models, validators, Field</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t13')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=502XOB0u8OY" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">api</div></div></div>
+            <div class="task" data-id="t14"><div class="task-check" onclick="toggleTask(event,'t14')"></div><div class="task-body" onclick="toggleTask(event,'t14')"><div class="task-name">Dependency injection</div><div class="task-detail">Depends(), reusable deps, lifespan events</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t14')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA&t=3600" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">api</div></div></div>
+            <div class="task" data-id="t15"><div class="task-check" onclick="toggleTask(event,'t15')"></div><div class="task-body" onclick="toggleTask(event,'t15')"><div class="task-name">REST API design principles</div><div class="task-detail">CRUD, status codes, versioning (/api/v1/), error responses</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t15')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=lsMQRaeKNDk" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">api</div></div></div>
+            <div class="task" data-id="t16"><div class="task-check" onclick="toggleTask(event,'t16')"></div><div class="task-body" onclick="toggleTask(event,'t16')"><div class="task-name">OpenAPI docs (Swagger UI)</div><div class="task-detail">Auto-docs at /docs, response_model, tags</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t16')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">api</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 04</div><div class="week-name">Build & Test</div></div>
+          <div class="week-tasks">
+            <div class="task" data-id="t17"><div class="task-check" onclick="toggleTask(event,'t17')"></div><div class="task-body" onclick="toggleTask(event,'t17')"><div class="task-name">pytest fundamentals</div><div class="task-detail">test_ functions, fixtures, assert, conftest.py</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t17')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=DhUpxWjOhME" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-test">test</div></div></div>
+            <div class="task" data-id="t18"><div class="task-check" onclick="toggleTask(event,'t18')"></div><div class="task-body" onclick="toggleTask(event,'t18')"><div class="task-name">TestClient for FastAPI</div><div class="task-detail">httpx TestClient, test all endpoints, check status codes</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t18')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=DhUpxWjOhME" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-test">test</div></div></div>
+            <div class="task" data-id="t19"><div class="task-check" onclick="toggleTask(event,'t19')"></div><div class="task-body" onclick="toggleTask(event,'t19')"><div class="task-name">🏗 PROJECT: TODO REST API</div><div class="task-detail">Full CRUD for tasks — create, list, update, delete, filter by status. Deploy locally with uvicorn.</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t19')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-project">project</div></div></div>
+            <div class="task" data-id="t20"><div class="task-check" onclick="toggleTask(event,'t20')"></div><div class="task-body" onclick="toggleTask(event,'t20')"><div class="task-name">Push to GitHub with README</div><div class="task-detail">Document endpoints, setup instructions, tech stack</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t20')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=RGOj5yH7evk" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-project">github</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="milestone-bar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#5fd4a0" stroke-width="1.5"/><path d="M5 8l2 2 4-4" stroke="#5fd4a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Milestone: Working REST API with tests, live on localhost, pushed to GitHub</div>
+    </div>
+  </div>
+
+  <!-- MONTH 2 -->
+  <div class="month-block" id="month2">
+    <div class="month-header" onclick="toggleMonth('month2')">
+      <div class="month-hinfo"><div class="month-dot m2-dot"></div><div><div class="month-name">Month 2 — Databases, Auth & Async</div><div class="month-weeks">Weeks 5–8 · ~90 hrs</div></div></div>
+      <div style="display:flex;align-items:center;gap:16px"><div class="month-progress-wrap"><div class="month-prog-bar"><div class="month-prog-fill m2-fill" id="m2-fill" style="width:0%"></div></div><div class="month-pct" id="m2-pct">0%</div></div><div class="chevron-icon">▾</div></div>
+    </div>
+    <div class="month-body">
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 05</div><div class="week-name">PostgreSQL & ORM</div></div>
+          <div class="week-tasks multi-col">
+            <div class="task" data-id="t21"><div class="task-check" onclick="toggleTask(event,'t21')"></div><div class="task-body" onclick="toggleTask(event,'t21')"><div class="task-name">PostgreSQL fundamentals</div><div class="task-detail">Tables, JOINs, indexes, transactions, ACID</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t21')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=qw--VYLpxG4" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-db">db</div></div></div>
+            <div class="task" data-id="t22"><div class="task-check" onclick="toggleTask(event,'t22')"></div><div class="task-body" onclick="toggleTask(event,'t22')"><div class="task-name">SQLAlchemy ORM setup</div><div class="task-detail">Engine, Session, Base, declarative models</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t22')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=cH0immwfykI" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-db">db</div></div></div>
+            <div class="task" data-id="t23"><div class="task-check" onclick="toggleTask(event,'t23')"></div><div class="task-body" onclick="toggleTask(event,'t23')"><div class="task-name">Model relationships</div><div class="task-detail">ForeignKey, relationship(), one-to-many, many-to-many</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t23')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=cH0immwfykI" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-db">db</div></div></div>
+            <div class="task" data-id="t24"><div class="task-check" onclick="toggleTask(event,'t24')"></div><div class="task-body" onclick="toggleTask(event,'t24')"><div class="task-name">Alembic migrations</div><div class="task-detail">alembic init, autogenerate, upgrade/downgrade</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t24')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=SdcH6IEi6nE" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-db">db</div></div></div>
+            <div class="task" data-id="t25"><div class="task-check" onclick="toggleTask(event,'t25')"></div><div class="task-body" onclick="toggleTask(event,'t25')"><div class="task-name">Query optimization basics</div><div class="task-detail">EXPLAIN ANALYZE, eager vs lazy loading, N+1 problem</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t25')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=HubezKbFL7E" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-db">db</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 06</div><div class="week-name">Auth & Security</div></div>
+          <div class="week-tasks multi-col">
+            <div class="task" data-id="t26"><div class="task-check" onclick="toggleTask(event,'t26')"></div><div class="task-body" onclick="toggleTask(event,'t26')"><div class="task-name">Password hashing with bcrypt</div><div class="task-detail">passlib, bcrypt rounds, never store plain text</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t26')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=2xkNJL4gJ9E" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">security</div></div></div>
+            <div class="task" data-id="t27"><div class="task-check" onclick="toggleTask(event,'t27')"></div><div class="task-body" onclick="toggleTask(event,'t27')"><div class="task-name">JWT access & refresh tokens</div><div class="task-detail">python-jose, token expiry, refresh flow</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t27')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA&t=14400" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">security</div></div></div>
+            <div class="task" data-id="t28"><div class="task-check" onclick="toggleTask(event,'t28')"></div><div class="task-body" onclick="toggleTask(event,'t28')"><div class="task-name">OAuth2 with FastAPI</div><div class="task-detail">OAuth2PasswordBearer, token endpoint</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t28')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">security</div></div></div>
+            <div class="task" data-id="t29"><div class="task-check" onclick="toggleTask(event,'t29')"></div><div class="task-body" onclick="toggleTask(event,'t29')"><div class="task-name">RBAC — role-based access</div><div class="task-detail">Admin/user/viewer roles, permission checks in deps</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t29')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=2xkNJL4gJ9E" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">security</div></div></div>
+            <div class="task" data-id="t30"><div class="task-check" onclick="toggleTask(event,'t30')"></div><div class="task-body" onclick="toggleTask(event,'t30')"><div class="task-name">CORS, rate limiting & headers</div><div class="task-detail">CORSMiddleware, slowapi, security headers</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t30')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">security</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 07</div><div class="week-name">Redis & Async</div></div>
+          <div class="week-tasks multi-col">
+            <div class="task" data-id="t31"><div class="task-check" onclick="toggleTask(event,'t31')"></div><div class="task-body" onclick="toggleTask(event,'t31')"><div class="task-name">Redis fundamentals</div><div class="task-detail">Strings, hashes, lists, TTL, pub/sub basics</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t31')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=XCsS_NVAa1g" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-db">cache</div></div></div>
+            <div class="task" data-id="t32"><div class="task-check" onclick="toggleTask(event,'t32')"></div><div class="task-body" onclick="toggleTask(event,'t32')"><div class="task-name">Redis caching patterns</div><div class="task-detail">Cache-aside, cache invalidation, aioredis with FastAPI</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t32')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=XCsS_NVAa1g" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-db">cache</div></div></div>
+            <div class="task" data-id="t33"><div class="task-check" onclick="toggleTask(event,'t33')"></div><div class="task-body" onclick="toggleTask(event,'t33')"><div class="task-name">Celery background tasks</div><div class="task-detail">Tasks, queues, retry logic, periodic tasks with beat</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t33')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=fBfzE0yk97E" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">async</div></div></div>
+            <div class="task" data-id="t34"><div class="task-check" onclick="toggleTask(event,'t34')"></div><div class="task-body" onclick="toggleTask(event,'t34')"><div class="task-name">WebSockets with FastAPI</div><div class="task-detail">WebSocket endpoint, connection manager, broadcast</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t34')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=ZxW6nRNA_Gg" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">async</div></div></div>
+            <div class="task" data-id="t35"><div class="task-check" onclick="toggleTask(event,'t35')"></div><div class="task-body" onclick="toggleTask(event,'t35')"><div class="task-name">httpx async HTTP client</div><div class="task-detail">AsyncClient, making external API calls from backend</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t35')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=row-SdNdHFE" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">async</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 08</div><div class="week-name">Build & Test</div></div>
+          <div class="week-tasks">
+            <div class="task" data-id="t36"><div class="task-check" onclick="toggleTask(event,'t36')"></div><div class="task-body" onclick="toggleTask(event,'t36')"><div class="task-name">Advanced pytest: fixtures & mocking</div><div class="task-detail">Database fixtures, mock Redis, pytest-asyncio</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t36')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=DhUpxWjOhME" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-test">test</div></div></div>
+            <div class="task" data-id="t37"><div class="task-check" onclick="toggleTask(event,'t37')"></div><div class="task-body" onclick="toggleTask(event,'t37')"><div class="task-name">🏗 PROJECT: Authenticated API with DB + Cache</div><div class="task-detail">User registration/login, JWT auth, PostgreSQL, Redis caching, Celery email task</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t37')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-project">project</div></div></div>
+            <div class="task" data-id="t38"><div class="task-check" onclick="toggleTask(event,'t38')"></div><div class="task-body" onclick="toggleTask(event,'t38')"><div class="task-name">Write test coverage ≥ 80%</div><div class="task-detail">pytest-cov, test auth flows, test cache behavior</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t38')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=DhUpxWjOhME" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-test">test</div></div></div>
+            <div class="task" data-id="t39"><div class="task-check" onclick="toggleTask(event,'t39')"></div><div class="task-body" onclick="toggleTask(event,'t39')"><div class="task-name">Update GitHub & LinkedIn with Month 2 progress</div><div class="task-detail">Post about what you built — recruiters notice activity</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t39')" title="Notes">📝</div><div class="task-tag tag-project">linkedin</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="milestone-bar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#5fd4a0" stroke-width="1.5"/><path d="M5 8l2 2 4-4" stroke="#5fd4a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Milestone: JWT-authenticated API with PostgreSQL, Redis, background tasks & 80%+ test coverage</div>
+    </div>
+  </div>
+
+  <!-- MONTH 3 -->
+  <div class="month-block" id="month3">
+    <div class="month-header" onclick="toggleMonth('month3')">
+      <div class="month-hinfo"><div class="month-dot m3-dot"></div><div><div class="month-name">Month 3 — DevOps, Deploy & Capstone</div><div class="month-weeks">Weeks 9–12 · ~90 hrs</div></div></div>
+      <div style="display:flex;align-items:center;gap:16px"><div class="month-progress-wrap"><div class="month-prog-bar"><div class="month-prog-fill m3-fill" id="m3-fill" style="width:0%"></div></div><div class="month-pct" id="m3-pct">0%</div></div><div class="chevron-icon">▾</div></div>
+    </div>
+    <div class="month-body">
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 09</div><div class="week-name">Docker & Config</div></div>
+          <div class="week-tasks multi-col">
+            <div class="task" data-id="t40"><div class="task-check" onclick="toggleTask(event,'t40')"></div><div class="task-body" onclick="toggleTask(event,'t40')"><div class="task-name">Docker basics</div><div class="task-detail">Images, containers, volumes, Dockerfile for Python app</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t40')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=pg19Z8LL06w" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-devops">devops</div></div></div>
+            <div class="task" data-id="t41"><div class="task-check" onclick="toggleTask(event,'t41')"></div><div class="task-body" onclick="toggleTask(event,'t41')"><div class="task-name">docker-compose for full stack</div><div class="task-detail">App + PostgreSQL + Redis in one compose file</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t41')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=DM65_JyGxCo" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-devops">devops</div></div></div>
+            <div class="task" data-id="t42"><div class="task-check" onclick="toggleTask(event,'t42')"></div><div class="task-body" onclick="toggleTask(event,'t42')"><div class="task-name">Multi-stage Dockerfile</div><div class="task-detail">Build stage + slim runtime stage, .dockerignore</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t42')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=pg19Z8LL06w" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-devops">devops</div></div></div>
+            <div class="task" data-id="t43"><div class="task-check" onclick="toggleTask(event,'t43')"></div><div class="task-body" onclick="toggleTask(event,'t43')"><div class="task-name">Pydantic Settings & env config</div><div class="task-detail">.env files, BaseSettings, never hardcode secrets</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t43')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-devops">config</div></div></div>
+            <div class="task" data-id="t44"><div class="task-check" onclick="toggleTask(event,'t44')"></div><div class="task-body" onclick="toggleTask(event,'t44')"><div class="task-name">Gunicorn + Uvicorn workers</div><div class="task-detail">Worker count, --workers, production ASGI server setup</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t44')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=pg19Z8LL06w" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-devops">devops</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 10</div><div class="week-name">CI/CD & Cloud</div></div>
+          <div class="week-tasks multi-col">
+            <div class="task" data-id="t45"><div class="task-check" onclick="toggleTask(event,'t45')"></div><div class="task-body" onclick="toggleTask(event,'t45')"><div class="task-name">GitHub Actions CI pipeline</div><div class="task-detail">Run tests on push, lint with ruff, coverage report</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t45')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=R8_veQiYBjI" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-devops">ci/cd</div></div></div>
+            <div class="task" data-id="t46"><div class="task-check" onclick="toggleTask(event,'t46')"></div><div class="task-body" onclick="toggleTask(event,'t46')"><div class="task-name">CD: auto-deploy on merge</div><div class="task-detail">Deploy to Render or Railway on main branch push</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t46')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=R8_veQiYBjI" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-devops">ci/cd</div></div></div>
+            <div class="task" data-id="t47"><div class="task-check" onclick="toggleTask(event,'t47')"></div><div class="task-body" onclick="toggleTask(event,'t47')"><div class="task-name">Nginx reverse proxy setup</div><div class="task-detail">Proxy to uvicorn, SSL with Certbot, www redirect</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t47')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=X3F3El_yvFg" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-devops">devops</div></div></div>
+            <div class="task" data-id="t48"><div class="task-check" onclick="toggleTask(event,'t48')"></div><div class="task-body" onclick="toggleTask(event,'t48')"><div class="task-name">Deploy to cloud (Render / Railway / EC2)</div><div class="task-detail">Live URL for your API — essential for portfolio</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t48')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=SbtInvRDuQs" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-devops">deploy</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 11</div><div class="week-name">Observability</div></div>
+          <div class="week-tasks multi-col">
+            <div class="task" data-id="t49"><div class="task-check" onclick="toggleTask(event,'t49')"></div><div class="task-body" onclick="toggleTask(event,'t49')"><div class="task-name">Structured logging with structlog</div><div class="task-detail">JSON logs, request IDs, log levels, avoid print()</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t49')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=9L77QExPmI0" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-devops">observe</div></div></div>
+            <div class="task" data-id="t50"><div class="task-check" onclick="toggleTask(event,'t50')"></div><div class="task-body" onclick="toggleTask(event,'t50')"><div class="task-name">Sentry error tracking</div><div class="task-detail">SDK init, capture exceptions, performance monitoring</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t50')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=lpCvFgj4ovc" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-devops">observe</div></div></div>
+            <div class="task" data-id="t51"><div class="task-check" onclick="toggleTask(event,'t51')"></div><div class="task-body" onclick="toggleTask(event,'t51')"><div class="task-name">Health check endpoint</div><div class="task-detail">GET /health, check DB & Redis connectivity</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t51')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">api</div></div></div>
+            <div class="task" data-id="t52"><div class="task-check" onclick="toggleTask(event,'t52')"></div><div class="task-body" onclick="toggleTask(event,'t52')"><div class="task-name">Performance: profiling & N+1 fix</div><div class="task-detail">cProfile, query profiling, selectinload, add indexes</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t52')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=HubezKbFL7E" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-db">perf</div></div></div>
+            <div class="task" data-id="t53"><div class="task-check" onclick="toggleTask(event,'t53')"></div><div class="task-body" onclick="toggleTask(event,'t53')"><div class="task-name">API rate limiting & throttling</div><div class="task-detail">slowapi, per-user limits, 429 responses</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t53')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-api">api</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="week-section">
+        <div class="week-header">
+          <div class="week-label"><div class="week-num">WEEK 12</div><div class="week-name">Capstone & Polish</div></div>
+          <div class="week-tasks">
+            <div class="task" data-id="t54"><div class="task-check" onclick="toggleTask(event,'t54')"></div><div class="task-body" onclick="toggleTask(event,'t54')"><div class="task-name">🏗 CAPSTONE: E-commerce API with Razorpay</div><div class="task-detail">Products, cart, orders, GST calc, Razorpay webhooks, inventory — full Docker + CI/CD deploy</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t54')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=0sOvCWFmrtA" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-project">capstone</div></div></div>
+            <div class="task" data-id="t55"><div class="task-check" onclick="toggleTask(event,'t55')"></div><div class="task-body" onclick="toggleTask(event,'t55')"><div class="task-name">Write full API documentation</div><div class="task-detail">OpenAPI tags, descriptions, examples, Postman collection</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t55')" title="Notes">📝</div><div class="task-tag tag-project">docs</div></div></div>
+            <div class="task" data-id="t56"><div class="task-check" onclick="toggleTask(event,'t56')"></div><div class="task-body" onclick="toggleTask(event,'t56')"><div class="task-name">Polish GitHub profile & README</div><div class="task-detail">Pin 3 projects, badges, live demo links, architecture diagram</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t56')" title="Notes">📝</div><div class="task-tag tag-project">github</div></div></div>
+            <div class="task" data-id="t57"><div class="task-check" onclick="toggleTask(event,'t57')"></div><div class="task-body" onclick="toggleTask(event,'t57')"><div class="task-name">Update resume with Python backend skills</div><div class="task-detail">Add FastAPI, PostgreSQL, Docker, Redis, Celery, quantified outcomes</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t57')" title="Notes">📝</div><div class="task-tag tag-project">resume</div></div></div>
+            <div class="task" data-id="t58"><div class="task-check" onclick="toggleTask(event,'t58')"></div><div class="task-body" onclick="toggleTask(event,'t58')"><div class="task-name">Interview prep: 30 Python backend Qs</div><div class="task-detail">OOP, REST, DB design, async, Docker, JWT — common in Indian tech interviews</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t58')" title="Notes">📝</div><a class="task-btn" href="https://www.youtube.com/watch?v=G9gnSGKYIg4" target="_blank" title="Watch lesson">▶</a><div class="task-tag tag-project">interview</div></div></div>
+            <div class="task" data-id="t59"><div class="task-check" onclick="toggleTask(event,'t59')"></div><div class="task-body" onclick="toggleTask(event,'t59')"><div class="task-name">Post journey recap on LinkedIn</div><div class="task-detail">3-month Python backend story — recruiters love these posts</div></div><div class="task-actions"><div class="task-btn" onclick="openModal('t59')" title="Notes">📝</div><div class="task-tag tag-project">linkedin</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="milestone-bar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#5fd4a0" stroke-width="1.5"/><path d="M5 8l2 2 4-4" stroke="#5fd4a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Milestone: Production-deployed capstone, live URL, updated resume, interview-ready — backend developer 🎉</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section" id="projects">
+  <div class="section-label"><div class="line"></div><span>03 — Portfolio Projects</span><div class="line"></div></div>
+  <div class="section-title">Build these for Indian employers</div>
+  <div class="section-sub">Pick 1–2 that excite you. The Razorpay + E-commerce one is the best signal for Indian companies.</div>
+  <div class="projects-grid">
+    <div class="project-card featured"><div class="recommended">⭐ Recommended for you</div><h4>E-commerce API + Razorpay</h4><p>Product catalog, cart, orders, GST calculation, Razorpay webhook integration, inventory management. Every Indian employer recognizes Razorpay.</p><div class="stack-chips"><span class="stack-chip">FastAPI</span><span class="stack-chip">PostgreSQL</span><span class="stack-chip">Razorpay</span><span class="stack-chip">Celery</span><span class="stack-chip">Docker</span><span class="stack-chip">CI/CD</span></div></div>
+    <div class="project-card"><h4>AI Job Application Tracker</h4><p>Users paste JDs, LLM extracts skills, matches against resume, scores fit. Track applications, send email reminders. Deeply relatable in India's job market.</p><div class="stack-chips"><span class="stack-chip">FastAPI</span><span class="stack-chip">Anthropic API</span><span class="stack-chip">PostgreSQL</span><span class="stack-chip">Celery</span><span class="stack-chip">Redis</span></div></div>
+    <div class="project-card"><h4>Real-time Chat + AI Summary</h4><p>WebSocket group chat, LLM summarizes session at end. "Meeting notes for WhatsApp groups" — extremely relatable. Push notifications via FCM.</p><div class="stack-chips"><span class="stack-chip">FastAPI</span><span class="stack-chip">WebSockets</span><span class="stack-chip">Redis pub/sub</span><span class="stack-chip">Anthropic API</span><span class="stack-chip">PostgreSQL</span></div></div>
+    <div class="project-card"><h4>Multi-tenant SaaS Boilerplate</h4><p>Org-based multi-tenancy, RBAC (admin/member/viewer), subscription tiers, webhook support, full test coverage. Shows senior-level engineering maturity.</p><div class="stack-chips"><span class="stack-chip">FastAPI</span><span class="stack-chip">PostgreSQL</span><span class="stack-chip">SQLAlchemy</span><span class="stack-chip">Alembic</span><span class="stack-chip">pytest 80%+</span><span class="stack-chip">Docker</span></div></div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section class="section" id="tips">
+  <div class="section-label"><div class="line"></div><span>04 — Survival Tips</span><div class="line"></div></div>
+  <div class="section-title">Stay sharp for 3 months</div>
+  <div class="section-sub" style="margin-bottom:24px">Hard-won advice for the journey.</div>
+  <div class="tips-grid">
+    <div class="tip-card"><div class="tip-icon">⚡</div><div class="tip-title">Build early, not late</div><p>Don't wait to "finish learning" before building. Start each week's project on day 3, not day 7. Bugs teach more than tutorials.</p></div>
+    <div class="tip-card"><div class="tip-icon">📌</div><div class="tip-title">One commit a day</div><p>GitHub green squares matter to Indian recruiters. Even a README edit counts. Your activity graph tells a story before they read your resume.</p></div>
+    <div class="tip-card"><div class="tip-icon">🔍</div><div class="tip-title">Read error messages fully</div><p>Python stack traces are gold. Read the last line first, then work upward. 80% of bugs are solved by reading the error properly.</p></div>
+    <div class="tip-card"><div class="tip-icon">📝</div><div class="tip-title">Document as you go</div><p>Write your README while you build. Trying to explain what you built forces clarity. If you can't explain it, you don't own it yet.</p></div>
+    <div class="tip-card"><div class="tip-icon">🎯</div><div class="tip-title">Indian tech interview prep</div><p>Focus on: system design basics, OOP questions, REST API design, SQL queries, and one DSA problem type daily from Week 8 onwards.</p></div>
+    <div class="tip-card"><div class="tip-icon">📱</div><div class="tip-title">Post on LinkedIn weekly</div><p>Share what you built, what confused you, what clicked. Even 5 people seeing it builds your network. Recruiters DM people who post consistently.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div>Built for Deepak Harish T.M. · ECE → Python Backend · 2026</div>
+  <div style="font-family:'DM Mono',monospace;font-size:11px">Progress + notes auto-save in browser</div>
+</footer>
+
+<div class="global-progress"><div class="global-progress-fill" id="global-fill" style="width:0%"></div></div>
+
+<!-- NOTES MODAL -->
+<div class="modal-overlay" id="notesModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);margin-bottom:4px" id="modal-tag-label">core</div>
+        <div class="modal-title" id="modal-task-name">Task name</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- VIDEO LINKS -->
+      <div>
+        <div class="video-section-title">📺 Learning resources</div>
+        <div class="video-links" id="modal-videos"></div>
+      </div>
+      <!-- NOTES -->
+      <div>
+        <div class="video-section-title">📝 Your notes</div>
+        <div class="notes-area">
+          <textarea id="modal-note-text" placeholder="Write your notes, commands, gotchas, key concepts...&#10;&#10;e.g. asyncio.gather() runs coroutines concurrently — use when calling multiple APIs at once." spellcheck="false"></textarea>
+          <div class="notes-footer">
+            <span id="note-char-count">0 chars</span>
+            <button class="notes-save-btn" onclick="saveNote()">Save note</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'deepak_python_progress';
+const NOTES_KEY = 'deepak_python_notes';
+const THEME_KEY = 'deepak_python_theme';
+
+// Video data per task
+const VIDEOS = {
+  t1: [{title:'Python Full Course for Beginners',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=eWRfhZUzrAc'},{title:'Python Data Types Crash Course',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=g8_pGUAGkss'}],
+  t2: [{title:'Python Functions – Full Tutorial',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=9Os0o3wzS_I'},{title:'*args and **kwargs Explained',ch:'Tech With Tim',url:'https://www.youtube.com/watch?v=WcTXxX3vYgY'}],
+  t3: [{title:'Python OOP Tutorial (6 parts)',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=ZDa-Z5JzLYM'},{title:'Dunder/Magic Methods',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=JeznW_7DlB0'}],
+  t4: [{title:'Python Exception Handling',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=NIWwJbo-9_8'},{title:'Context Managers & the "with" Statement',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=-aKFBoZpiqA'}],
+  t5: [{title:'Python Virtual Environments Tutorial',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=Kg1Yvry_Ydk'},{title:'pip and package management',ch:'Tech With Tim',url:'https://www.youtube.com/watch?v=mBcmdcmZXJg'}],
+  t6: [{title:'HackerRank Python Practice',ch:'HackerRank',url:'https://www.hackerrank.com/domains/python'}],
+  t7: [{title:'Python Decorators in 15 Minutes',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=FsAPt_9Bf3U'},{title:'Context Managers',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=-aKFBoZpiqA'}],
+  t8: [{title:'Generators in Python',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=bD05uGo_sVI'},{title:'List Comprehensions',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=3dt4OGnU5sM'}],
+  t9: [{title:'Python Type Hints – mypy',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=2xkNJL4gJ9E'},{title:'Type Hints Crash Course',ch:'mCoding',url:'https://www.youtube.com/watch?v=QORvB-_mbZ0'}],
+  t10:[{title:'Python asyncio – Full Tutorial',ch:'Tech With Tim',url:'https://www.youtube.com/watch?v=t5Bo1Je9EmE'},{title:'Async IO in Python',ch:'realpython',url:'https://www.youtube.com/watch?v=iG6fr81xHKA'}],
+  t11:[{title:'Python Modules & Packages',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=GxCXiSkm6no'},{title:'pyproject.toml explained',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=Mj5oSzXgUOs'}],
+  t12:[{title:'FastAPI Full Course – freeCodeCamp',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=0sOvCWFmrtA'},{title:'FastAPI Crash Course',ch:'Traversy Media',url:'https://www.youtube.com/watch?v=ySex4_yI3YM'}],
+  t13:[{title:'Pydantic V2 Tutorial',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=502XOB0u8OY'},{title:'FastAPI + Pydantic',ch:'Patrick Loeber',url:'https://www.youtube.com/watch?v=7t2alSnE2-I'}],
+  t14:[{title:'FastAPI Dependency Injection',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=0sOvCWFmrtA'},{title:'Dependency Injection Explained',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=7t2alSnE2-I'}],
+  t15:[{title:'REST API Design Best Practices',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=lsMQRaeKNDk'},{title:'HTTP Status Codes',ch:'Fireship',url:'https://www.youtube.com/watch?v=-MTSQjw5DrM'}],
+  t16:[{title:'FastAPI OpenAPI / Swagger Docs',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=0sOvCWFmrtA'}],
+  t17:[{title:'pytest Tutorial',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=DhUpxWjOhME'},{title:'pytest in 5 minutes',ch:'mCoding',url:'https://www.youtube.com/watch?v=hL14E_iZzh0'}],
+  t18:[{title:'Testing FastAPI Apps',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=0sOvCWFmrtA'},{title:'FastAPI TestClient',ch:'Patrick Loeber',url:'https://www.youtube.com/watch?v=7t2alSnE2-I'}],
+  t19:[{title:'Build a REST API with FastAPI',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=0sOvCWFmrtA'}],
+  t20:[{title:'Git & GitHub Crash Course',ch:'Traversy Media',url:'https://www.youtube.com/watch?v=RGOj5yH7evk'},{title:'How to write a good README',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=l6EP4tciqXM'}],
+  t21:[{title:'PostgreSQL Tutorial – Full Course',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=qw--VYLpxG4'},{title:'SQL Joins Explained',ch:'Socratica',url:'https://www.youtube.com/watch?v=efpFCd8iFAQ'}],
+  t22:[{title:'SQLAlchemy ORM Tutorial',ch:'Patrick Loeber',url:'https://www.youtube.com/watch?v=cH0immwfykI'},{title:'SQLAlchemy Core vs ORM',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=AKQ3XEDI9Mw'}],
+  t23:[{title:'SQLAlchemy Relationships',ch:'Patrick Loeber',url:'https://www.youtube.com/watch?v=cH0immwfykI'},{title:'One-to-Many & Many-to-Many',ch:'PrettyPrinted',url:'https://www.youtube.com/watch?v=7hy24hBJi7s'}],
+  t24:[{title:'Alembic Migrations Tutorial',ch:'PrettyPrinted',url:'https://www.youtube.com/watch?v=SdcH6IEi6nE'},{title:'Alembic with FastAPI',ch:'Ssali Jonathan',url:'https://www.youtube.com/watch?v=7hy24hBJi7s'}],
+  t25:[{title:'N+1 Problem & Solutions',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=HubezKbFL7E'},{title:'EXPLAIN ANALYZE in PostgreSQL',ch:'Hussein Nasser',url:'https://www.youtube.com/watch?v=HubezKbFL7E'}],
+  t26:[{title:'Password Hashing with bcrypt',ch:'PrettyPrinted',url:'https://www.youtube.com/watch?v=cOaE6l2nFpE'},{title:'Security in FastAPI',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=0sOvCWFmrtA'}],
+  t27:[{title:'JWT Authentication with FastAPI',ch:'Ssali Jonathan',url:'https://www.youtube.com/watch?v=2xkNJL4gJ9E'},{title:'JWT explained in 10 mins',ch:'Fireship',url:'https://www.youtube.com/watch?v=7Q17ubqLfaM'}],
+  t28:[{title:'OAuth2 with FastAPI',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=0sOvCWFmrtA'},{title:'OAuth2 Explained',ch:'Fireship',url:'https://www.youtube.com/watch?v=996OiexHze0'}],
+  t29:[{title:'Role-Based Access Control',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=2xkNJL4gJ9E'}],
+  t30:[{title:'CORS Explained',ch:'Fireship',url:'https://www.youtube.com/watch?v=4KHiSt0oLJ0'},{title:'Rate Limiting with FastAPI',ch:'PrettyPrinted',url:'https://www.youtube.com/watch?v=0sOvCWFmrtA'}],
+  t31:[{title:'Redis Crash Course',ch:'Traversy Media',url:'https://www.youtube.com/watch?v=XCsS_NVAa1g'},{title:'Redis in 100 Seconds',ch:'Fireship',url:'https://www.youtube.com/watch?v=G1rOthIU-uo'}],
+  t32:[{title:'Redis Caching in Python',ch:'Tech With Tim',url:'https://www.youtube.com/watch?v=XCsS_NVAa1g'},{title:'Cache-aside Pattern',ch:'Hussein Nasser',url:'https://www.youtube.com/watch?v=RU6g-Gy0EB4'}],
+  t33:[{title:'Celery with Python & Redis',ch:'PrettyPrinted',url:'https://www.youtube.com/watch?v=fBfzE0yk97E'},{title:'Celery Beat Scheduling',ch:'Traversy Media',url:'https://www.youtube.com/watch?v=THxCy-6EnQM'}],
+  t34:[{title:'WebSockets with FastAPI',ch:'Patrick Loeber',url:'https://www.youtube.com/watch?v=ZxW6nRNA_Gg'},{title:'WebSockets in 100 seconds',ch:'Fireship',url:'https://www.youtube.com/watch?v=1BfCnjr_Vjg'}],
+  t35:[{title:'httpx Async HTTP Client',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=row-SdNdHFE'}],
+  t36:[{title:'pytest Fixtures & Mocking',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=DhUpxWjOhME'},{title:'pytest-asyncio',ch:'mCoding',url:'https://www.youtube.com/watch?v=hL14E_iZzh0'}],
+  t37:[{title:'FastAPI Full Course',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=0sOvCWFmrtA'}],
+  t38:[{title:'pytest Coverage Reports',ch:'mCoding',url:'https://www.youtube.com/watch?v=hL14E_iZzh0'}],
+  t40:[{title:'Docker Tutorial for Beginners',ch:'TechWorld with Nana',url:'https://www.youtube.com/watch?v=pg19Z8LL06w'},{title:'Docker in 100 Seconds',ch:'Fireship',url:'https://www.youtube.com/watch?v=Gjnup-PuquQ'}],
+  t41:[{title:'Docker Compose Tutorial',ch:'TechWorld with Nana',url:'https://www.youtube.com/watch?v=DM65_JyGxCo'},{title:'docker-compose for FastAPI + Postgres + Redis',ch:'Ssali Jonathan',url:'https://www.youtube.com/watch?v=DM65_JyGxCo'}],
+  t42:[{title:'Multi-stage Docker Builds',ch:'TechWorld with Nana',url:'https://www.youtube.com/watch?v=pg19Z8LL06w'}],
+  t43:[{title:'Pydantic Settings Management',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=Mj5oSzXgUOs'}],
+  t44:[{title:'Gunicorn + Uvicorn Production Setup',ch:'TechWorld with Nana',url:'https://www.youtube.com/watch?v=pg19Z8LL06w'}],
+  t45:[{title:'GitHub Actions CI/CD Tutorial',ch:'TechWorld with Nana',url:'https://www.youtube.com/watch?v=R8_veQiYBjI'},{title:'GitHub Actions in 10 mins',ch:'Fireship',url:'https://www.youtube.com/watch?v=eB0nUzAI7M8'}],
+  t46:[{title:'Deploy FastAPI to Render',ch:'Ssali Jonathan',url:'https://www.youtube.com/watch?v=SbtInvRDuQs'},{title:'Railway Deploy Tutorial',ch:'Traversy Media',url:'https://www.youtube.com/watch?v=SbtInvRDuQs'}],
+  t47:[{title:'Nginx Reverse Proxy Tutorial',ch:'TechWorld with Nana',url:'https://www.youtube.com/watch?v=X3F3El_yvFg'},{title:'Nginx + Certbot SSL',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=X3F3El_yvFg'}],
+  t48:[{title:'Deploy to AWS EC2',ch:'freeCodeCamp',url:'https://www.youtube.com/watch?v=SbtInvRDuQs'},{title:'Deploy to Render Free Tier',ch:'Ssali Jonathan',url:'https://www.youtube.com/watch?v=SbtInvRDuQs'}],
+  t49:[{title:'Python Logging – Full Tutorial',ch:'Corey Schafer',url:'https://www.youtube.com/watch?v=9L77QExPmI0'},{title:'structlog Tutorial',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=9L77QExPmI0'}],
+  t50:[{title:'Sentry Error Tracking Setup',ch:'Sentry',url:'https://www.youtube.com/watch?v=lpCvFgj4ovc'}],
+  t52:[{title:'Python Performance Profiling',ch:'mCoding',url:'https://www.youtube.com/watch?v=m_a0fN48Alw'},{title:'N+1 Query Problem',ch:'ArjanCodes',url:'https://www.youtube.com/watch?v=HubezKbFL7E'}],
+  t58:[{title:'Python Backend Interview Questions',ch:'Apna College',url:'https://www.youtube.com/watch?v=G9gnSGKYIg4'},{title:'FastAPI Interview Prep',ch:'Ssali Jonathan',url:'https://www.youtube.com/watch?v=0sOvCWFmrtA'}],
+};
+
+let currentTaskId = null;
+
+function getState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } }
+function saveState(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+function getNotes() { try { return JSON.parse(localStorage.getItem(NOTES_KEY)) || {}; } catch { return {}; } }
+function saveNotes(n) { localStorage.setItem(NOTES_KEY, JSON.stringify(n)); }
+
+function toggleTask(e, id) {
+  e.stopPropagation();
+  const el = document.querySelector('[data-id="'+id+'"]');
+  const state = getState();
+  el.classList.toggle('done');
+  state[id] = el.classList.contains('done');
+  saveState(state);
+  updateStats();
+}
+
+function toggleMonth(id) { document.getElementById(id).classList.toggle('open'); }
+
+function openModal(id) {
+  currentTaskId = id;
+  const el = document.querySelector('[data-id="'+id+'"]');
+  const name = el.querySelector('.task-name').textContent;
+  const tag = el.querySelector('.task-tag') ? el.querySelector('.task-tag').textContent : '';
+
+  document.getElementById('modal-task-name').textContent = name;
+  document.getElementById('modal-tag-label').textContent = tag.toUpperCase();
+
+  // load videos
+  const vlinks = document.getElementById('modal-videos');
+  const videos = VIDEOS[id] || [];
+  if (videos.length === 0) {
+    vlinks.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0">Search YouTube for: <em>' + name + '</em></div>';
+  } else {
+    vlinks.innerHTML = videos.map(v => `
+      <a class="video-link" href="${v.url}" target="_blank" rel="noopener">
+        <div class="vicon">▶</div>
+        <div class="vtitle">${v.title}</div>
+        <div class="vch">${v.ch}</div>
+        <div class="vext">↗</div>
+      </a>`).join('');
+  }
+
+  // load note
+  const notes = getNotes();
+  const textarea = document.getElementById('modal-note-text');
+  textarea.value = notes[id] || '';
+  updateCharCount();
+  updateNoteBtn(id);
+
+  document.getElementById('notesModal').classList.add('open');
+  setTimeout(() => textarea.focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('notesModal').classList.remove('open');
+  currentTaskId = null;
+}
+
+function saveNote() {
+  if (!currentTaskId) return;
+  const notes = getNotes();
+  const val = document.getElementById('modal-note-text').value.trim();
+  if (val) { notes[currentTaskId] = val; } else { delete notes[currentTaskId]; }
+  saveNotes(notes);
+  updateNoteBtn(currentTaskId);
+
+  const btn = document.querySelector('.notes-save-btn');
+  btn.textContent = '✓ Saved';
+  btn.classList.add('notes-saved');
+  setTimeout(() => { btn.textContent = 'Save note'; btn.classList.remove('notes-saved'); }, 1500);
+}
+
+function updateNoteBtn(id) {
+  const notes = getNotes();
+  const el = document.querySelector('[data-id="'+id+'"] .task-btn');
+  if (el && el.getAttribute('onclick') && el.getAttribute('onclick').includes('openModal')) {
+    if (notes[id]) { el.classList.add('has-note'); el.title = 'View note'; }
+    else { el.classList.remove('has-note'); el.title = 'Notes'; }
+  }
+}
+
+function updateCharCount() {
+  const val = document.getElementById('modal-note-text').value;
+  document.getElementById('note-char-count').textContent = val.length + ' chars';
+}
+
+document.getElementById('modal-note-text').addEventListener('input', updateCharCount);
+document.getElementById('notesModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+
+function restoreState() {
+  const state = getState();
+  const notes = getNotes();
+  document.querySelectorAll('.task').forEach(el => {
+    const id = el.dataset.id;
+    if (state[id]) el.classList.add('done');
+    if (notes[id]) {
+      const btn = el.querySelector('.task-btn[onclick*="openModal"]');
+      if (btn) { btn.classList.add('has-note'); }
+    }
+  });
+  updateStats();
+}
+
+function updateStats() {
+  const all = document.querySelectorAll('.task');
+  const done = document.querySelectorAll('.task.done');
+  const total = all.length, doneCount = done.length;
+  const pct = total ? Math.round(doneCount / total * 100) : 0;
+
+  document.getElementById('stat-done').textContent = doneCount;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('nav-progress').textContent = doneCount + ' / ' + total + ' done';
+  document.getElementById('global-fill').style.width = pct + '%';
+
+  const weeks = new Set();
+  done.forEach(el => { const w = el.dataset.id.replace(/\D/g,''); if(w) weeks.add(Math.ceil(parseInt(w)/6)); });
+  document.getElementById('stat-streak').textContent = weeks.size;
+
+  updateMonthProgress('month1','t1','t20','m1-fill','m1-pct');
+  updateMonthProgress('month2','t21','t39','m2-fill','m2-pct');
+  updateMonthProgress('month3','t40','t59','m3-fill','m3-pct');
+}
+
+function updateMonthProgress(monthId, startId, endId, fillId, pctId) {
+  const start = parseInt(startId.replace('t','')), end = parseInt(endId.replace('t',''));
+  let total = 0, done = 0;
+  for (let i = start; i <= end; i++) {
+    const el = document.querySelector('[data-id="t'+i+'"]');
+    if (el) { total++; if (el.classList.contains('done')) done++; }
+  }
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById(fillId).style.width = pct + '%';
+  document.getElementById(pctId).textContent = pct + '%';
+}
+
+function resetAll() {
+  if (!confirm('Reset all progress and notes? This cannot be undone.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(NOTES_KEY);
+  document.querySelectorAll('.task.done').forEach(el => el.classList.remove('done'));
+  document.querySelectorAll('.task-btn.has-note').forEach(el => el.classList.remove('has-note'));
+  updateStats();
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem(THEME_KEY, next);
+}
+
+// Restore theme
+(function() {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+
+restoreState();
+</script>
+</body>
+</html>
